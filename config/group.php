@@ -345,6 +345,14 @@ return [
     'portal_url' => env('PORTAL_URL', 'https://portal.einundzwanzig.space'),
 
     /*
+     * The zone the read-only Portal pages show their dates in. The Portal delivers UTC;
+     * without this every date read one hour early in winter (twenty-one-companion #4).
+     * One zone for every web visitor — the app overrides it per user by binding its own
+     * `Einundzwanzig\Group\Portal\DisplayTimezone`.
+     */
+    'display_timezone' => env('GROUP_DISPLAY_TIMEZONE', 'Europe/Berlin'),
+
+    /*
      * Rate of `GET /suche/portal-index`, as the `throttle` middleware spells it.
      *
      * The production default is unchanged (60 a minute per IP, the Portal's own rate,

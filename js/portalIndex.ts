@@ -233,9 +233,10 @@ export const answerableDates = (
 /**
  * „Now" in the index' own date format (`Y-m-d H:i`), in LOCAL time.
  *
- * Local, because that is what the Portal puts into the payload — its dates are wall-clock
- * strings without a zone, and comparing them against a UTC stamp would shift every
- * boundary by the reader's offset. One hour of imprecision at the boundary is the price of
+ * Local, because that is what the index carries: the catalogs hand out their dates in the
+ * display zone (`DisplayTimezone` — the Portal's own strings are UTC), so the rows are
+ * wall-clock strings without a zone, and comparing them against a UTC stamp would shift
+ * every boundary by the reader's offset. One hour of imprecision at the boundary is the price of
  * a string comparison over 650 rows per keystroke; a date that started 40 minutes ago is
  * still one somebody is on their way to.
  */

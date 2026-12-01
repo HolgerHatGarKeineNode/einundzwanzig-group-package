@@ -136,8 +136,10 @@ final class HttpPortalCatalog implements PortalCatalog
     /** @return list<PortalEvent> */
     public function events(string $from, string $to): array
     {
-        $start = CarbonImmutable::parse($from)->startOfDay();
-        $end = CarbonImmutable::parse($to)->endOfDay();
+        // The range is in DAYS of the reader's clock, like the list that groups by them.
+        $zone = $this->zone();
+        $start = CarbonImmutable::parse($from, $zone)->startOfDay();
+        $end = CarbonImmutable::parse($to, $zone)->endOfDay();
         if ($end->lessThan($start)) {
             return [];
         }
@@ -570,9 +572,15 @@ final class HttpPortalCatalog implements PortalCatalog
         }
 
         try {
-            return CarbonImmutable::parse($value);
+            // A bare `Y-m-d H:i` is UTC (see DisplayTimezone); an explicit offset wins.
+            return CarbonImmutable::parse($value, 'UTC')->setTimezone($this->zone());
         } catch (Throwable) {
             return null;
         }
+    }
+
+    private function zone(): string
+    {
+        return app(DisplayTimezone::class)->name();
     }
 }

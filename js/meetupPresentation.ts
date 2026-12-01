@@ -69,7 +69,7 @@ export type MeetupPresentation = {
     portalLink: string
     city: string
     name: string
-    /** Naechster Termin (ISO-String der Portal-API) oder ''. */
+    /** Next date as an ISO instant in UTC (`2026-12-01T17:30:00Z`), or ''. */
     nextEventStart: string
 }
 
@@ -125,6 +125,25 @@ export const portalLink = (country: string, slug: string, base: string = DEFAULT
     return `${portalBase(base)}/${cc}/meetup/${slug}`
 }
 
+/**
+ * The Portal's `next_event_start` as an ISO instant in UTC, or ''.
+ *
+ * `/api/mobile/meetups` sends a bare `Y-m-d H:i` that IS UTC (measured 2026-12-01: the same
+ * Darmstadt date is `2026-12-01T17:30:00.000000Z` on `/api/meetups`, and the meetup starts
+ * at 18:30 in Darmstadt). `Date.parse` reads a bare date-time as LOCAL time, so the tile,
+ * the „soon" accent and the room's calendar card showed it one hour early in winter
+ * (twenty-one-companion #4). Marking it as UTC once here lets every reader format it in the
+ * reader's own zone. A value that already carries `Z` or an offset is kept as it is.
+ */
+export const portalUtcIso = (value: string | null | undefined): string => {
+    const raw = (value || '').trim()
+    const m = raw.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(:\d{2})?$/)
+    if (m) {
+        return `${m[1]}T${m[2]}${m[3] ?? ':00'}Z`
+    }
+    return raw
+}
+
 /** Ein API-Record → fertige Praesentation (Flagge + Deep-Link abgeleitet). */
 export const buildPresentation = (rec: MeetupApiRecord, base: string = DEFAULT_PORTAL_URL): MeetupPresentation => {
     const country = (rec.country || '').trim().toUpperCase()
@@ -135,7 +154,7 @@ export const buildPresentation = (rec: MeetupApiRecord, base: string = DEFAULT_P
         portalLink: portalLink(country, rec.slug, base),
         city: rec.city || '',
         name: rec.name,
-        nextEventStart: rec.next_event_start || '',
+        nextEventStart: portalUtcIso(rec.next_event_start),
     }
 }
 

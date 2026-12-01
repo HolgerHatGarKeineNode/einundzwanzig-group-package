@@ -6,6 +6,8 @@ namespace Einundzwanzig\Group;
 
 use Einundzwanzig\Group\Console\Commands\WarmNostrCache;
 use Einundzwanzig\Group\Http\Middleware\EnsureNostrAuth;
+use Einundzwanzig\Group\Portal\ConfiguredDisplayTimezone;
+use Einundzwanzig\Group\Portal\DisplayTimezone;
 use Einundzwanzig\Group\Portal\HttpPortalCatalog;
 use Einundzwanzig\Group\Portal\PortalAffordances;
 use Einundzwanzig\Group\Portal\PortalCatalog;
@@ -48,6 +50,8 @@ class GroupServiceProvider extends ServiceProvider
          */
         $this->app->scopedIf(PortalCatalog::class, HttpPortalCatalog::class);
         $this->app->scopedIf(PortalAffordances::class, WebPortalAffordances::class);
+        // Same seam, same reason: the app binds the user's own zone (see DisplayTimezone).
+        $this->app->scopedIf(DisplayTimezone::class, ConfiguredDisplayTimezone::class);
     }
 
     public function boot(): void

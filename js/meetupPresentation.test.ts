@@ -10,6 +10,7 @@ import {
     flagEmoji,
     portalLink,
     buildPresentation,
+    portalUtcIso,
     buildPresentationMap,
 } from './meetupPresentation.ts'
 
@@ -78,7 +79,19 @@ test('buildPresentation: Record → fertige Praesentation', () => {
     assert.equal(p.portalLink, 'https://portal.einundzwanzig.space/de/meetup/einundzwanzig-saarbruecken')
     assert.equal(p.country, 'DE')
     assert.equal(p.city, 'Saarbrücken')
-    assert.equal(p.nextEventStart, '2026-07-19 16:00')
+    assert.equal(p.nextEventStart, '2026-07-19T16:00:00Z')
+})
+
+test('portalUtcIso: the bare Portal date-time is UTC, an explicit zone is kept', () => {
+    // Darmstadt, 2026-12-01: the Portal says `2026-12-01 17:30`, the meetup starts 18:30 CET.
+    const iso = portalUtcIso('2026-12-01 17:30')
+    assert.equal(iso, '2026-12-01T17:30:00Z')
+    const berlin = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' })
+    assert.equal(berlin.format(new Date(iso)), '18:30')
+    assert.equal(portalUtcIso('2026-12-01T17:30:00.000000Z'), '2026-12-01T17:30:00.000000Z')
+    assert.equal(portalUtcIso('2026-12-01T17:30:00+01:00'), '2026-12-01T17:30:00+01:00')
+    assert.equal(portalUtcIso(''), '')
+    assert.equal(portalUtcIso(null), '')
 })
 
 test('buildPresentationMap: Index nach slug, ueberspringt Records ohne slug', () => {

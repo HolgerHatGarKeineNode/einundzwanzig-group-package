@@ -229,9 +229,9 @@ const dateLabelOf = (start: number, zone: string): string =>
         : ''
 
 /**
- * `next_event_start` of the HTTP list is `YYYY-MM-DD HH:MM` in the portal's local time.
- * `new Date('2026-09-16 19:00')` is implementation-defined; the `T` makes it the ISO
- * local-time form every engine parses the same way. 0 for anything unparseable — a card
+ * `nextEventStart` is the HTTP list's UTC date as an ISO instant (`portalUtcIso` marks the
+ * bare `YYYY-MM-DD HH:MM` with `Z`). The space→`T` swap stays for a value that arrives
+ * without it: `new Date('2026-09-16 19:00')` is implementation-defined. 0 for anything unparseable — a card
  * that printed 1 Jan 1970 would read exactly like a correct one.
  */
 const httpDateSeconds = (iso: string): number => {
@@ -450,11 +450,10 @@ const createMeetupEvent = (h: unknown): MeetupEventState => ({
         // Fallback: the portal's HTTP list, joined by slug exactly as the meetup tile
         // does it. It has no venue and no attendance — and says so by leaving them empty.
         //
-        // Its date has no zone either: `next_event_start` is a bare `YYYY-MM-DD HH:MM`
-        // and the API says nothing about which clock it is on, so it is parsed and shown
-        // as the READER's local time and labelled as such. Naming a zone here would be
-        // an invention; leaving the label off would be the very silence this field
-        // exists against.
+        // Its date arrives as a bare `YYYY-MM-DD HH:MM` that is UTC; `buildPresentation`
+        // marks it as such (`portalUtcIso`), so it is shown in the READER's local time
+        // and labelled as such. Before that it was read AS local time and came out one
+        // hour early in winter (twenty-one-companion #4).
         const room = get(roomsById).get(makeRoomId(this._url, this._h))
         const slug = parseMeetupTags(room?.event?.tags ?? []).meetupSlug
         const seconds = httpDateSeconds(getMeetupPresentation(slug)?.nextEventStart ?? '')

@@ -1,5 +1,6 @@
 <?php
 
+use Einundzwanzig\Group\Portal\DisplayTimezone;
 use Einundzwanzig\Group\Portal\GroupPortalPage;
 use Einundzwanzig\Group\Portal\PortalEvent;
 use Einundzwanzig\Group\Portal\PortalMeetup;
@@ -204,7 +205,8 @@ new #[Layout('group::einundzwanzig')] class extends GroupPortalPage
     public function termine(): array
     {
         $land = mb_strtolower($this->land);
-        $von = CarbonImmutable::today();
+        // „Today" on the reader's clock — `events()` reads its range in the same zone.
+        $von = CarbonImmutable::today(app(DisplayTimezone::class)->name());
         $bis = $von->addMonth()->endOfMonth();
 
         return array_values(array_filter(

@@ -25,7 +25,8 @@ trait BuildsPortalIndex
      */
     public function indexEventWindow(): array
     {
-        $today = CarbonImmutable::today();
+        // „Today" on the reader's clock — `events()` reads its range in the same zone.
+        $today = CarbonImmutable::today(app(DisplayTimezone::class)->name());
 
         return [$today->toDateString(), $today->addMonth()->endOfMonth()->toDateString()];
     }
